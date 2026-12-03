@@ -1,0 +1,100 @@
+/* ==========================================================================
+   LOGIN · estilos propios de la página de inicio de sesión.
+   Se carga DESPUÉS de tailwind.css y usa sus variables (--c-*) para seguir
+   el sistema "Paper & Blue". Lo que se puede hacer con utilidades Tailwind
+   vive en las clases del HTML; aquí solo va lo que el HTML no puede expresar
+   (los <input> y <label> los genera Django sin clases).
+   ========================================================================== */
+
+/* Fondo de página y centrado vertical/horizontal de la tarjeta. Solo afecta
+   a páginas que contienen .ui-auth-card (el login). */
+body:has(.ui-auth-card) {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1rem;
+  background: rgb(var(--c-bg));
+}
+
+/* Tarjeta: recorta los círculos decorativos para que no generen scroll. */
+.ui-auth-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+/* Decoración sutil (sin elementos nuevos): círculos azul y menta translúcidos */
+.ui-auth-card::before,
+.ui-auth-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.ui-auth-card::before {
+  top: -4.5rem;
+  right: -4.5rem;
+  width: 14rem;
+  height: 14rem;
+  background: rgb(var(--c-primary) / 0.08);
+}
+.ui-auth-card::after {
+  bottom: -5rem;
+  left: -4rem;
+  width: 12rem;
+  height: 12rem;
+  background: rgb(var(--c-mint) / 0.08);
+}
+
+/* Labels de Django */
+.login-form label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(var(--c-muted));
+}
+
+/* Inputs de Django: mismo aspecto que .ui-input */
+.login-form input[type="text"],
+.login-form input[type="password"],
+.login-form input[type="email"] {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-size: 1rem;
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-bg));
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: 0.75rem;
+  outline: none;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+.login-form input[type="text"]:hover,
+.login-form input[type="password"]:hover,
+.login-form input[type="email"]:hover {
+  border-color: rgb(var(--c-muted) / 0.5);
+}
+.login-form input[type="text"]:focus,
+.login-form input[type="password"]:focus,
+.login-form input[type="email"]:focus {
+  border-color: rgb(var(--c-primary));
+  background: rgb(var(--c-surface));
+  box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.2);
+}
+
+/* Errores de validación (por si se muestran en el futuro) */
+.login-form .errorlist {
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: #b3261e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-form input { transition: none; }
+}

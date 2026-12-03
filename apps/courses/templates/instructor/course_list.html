@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Mis cursos{% endblock title %}
+{% load static %}
+
+
+{% block custom_styles %}
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=11">
+{% endblock custom_styles %}
+    
+
+
+{% block content %}
+<div class="layout ui-app">
+    {% include 'includes/sidebar_instructor.html' %}
+    <div class="main-content ui-main">
+        {% include 'includes/header_instructor.html' %}
+        <main class="ui-page">
+            <h2 class="form-title ui-heading">Mis cursos</h2>
+            <div class="add-new-course mb-8 mt-4">
+                <a class="ui-btn ui-btn-primary w-full sm:w-auto" href="{% url 'instructor:course_create' %}">Crear nuevo curso</a>
+            </div>
+            <div class="carousel-wrapper">
+                <div class="course-grid grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-3 xl:gap-8">
+                    
+                    {% for course in courses %}
+                        <div class="course-card ui-card ui-card-hover group flex animate-rise flex-col p-3 pb-4 motion-reduce:animate-none">
+                            <img src="{{course.image}}" alt="Course image" class="course-img ui-zoom aspect-[16/10] w-full bg-surface2 object-cover">
+                            <div class="course-info flex flex-1 flex-col gap-2 px-2 pb-2 pt-5">
+                                <h3 class="course-title line-clamp-2 min-h-[3.1rem] text-lg font-bold leading-snug tracking-tight text-ink">{{ course.title }}</h3>
+
+                                
+                            </div>
+                            <a class="ui-btn ui-btn-primary mx-2 mt-2" href="#"><i class="fa-solid fa-eye font-sans not-italic before:mr-2 before:content-['\f06e'] before:font-['Font_Awesome_6_Free'] before:font-black">Ver modulos</i></a>
+                            <a class="ui-btn ui-btn-ghost mx-2 mt-2 w-auto" href="{% url 'instructor:course_edit' course.pk %}"><i class="fa-solid fa-pen-fa-pen-to-square font-sans not-italic before:mr-2 before:content-['\f044'] before:font-['Font_Awesome_6_Free'] before:font-black">Editar curso</i></a>
+                            <a class="ui-btn ui-btn-ghost mx-2 mt-2 w-auto" href="{% url 'instructor:course_delete' course.pk %}" data-confirm-delete data-confirm-name="{{ course.title }}"><i class="fa-solid fa-trash font-sans not-italic before:mr-2 before:content-['\f1f8'] before:font-['Font_Awesome_6_Free'] before:font-black">Eliminar curso</i></a>
+                        </div>
+                    {% endfor %}
+                        
+                </div>
+                
+                {% if is_paginated %}
+                    <div class="paginator mb-8 mt-10 flex flex-wrap items-center justify-center gap-2 px-4 text-sm font-semibold">
+                        {% if page_obj.has_previous %}
+                            <a class="rounded-full border border-line bg-surface px-4 py-2 text-ink no-underline transition-colors duration-200 hover:bg-primary-soft hover:text-primary-strong focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                        {% endif %}
+                        <span class="rounded-full bg-primary-soft px-4 py-2 text-primary-strong"> Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                        
+                        {% if page_obj.has_next %}
+                            <a class="rounded-full border border-line bg-surface px-4 py-2 text-ink no-underline transition-colors duration-200 hover:bg-primary-soft hover:text-primary-strong focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                        {% endif %}
+                            
+                       
+                    </div>
+                {% endif %}
+                    
+            </div>
+        </main>
+    </div>
+</div>
+
+<dialog class="ui-modal" aria-labelledby="delete-title">
+    <div class="p-6 sm:p-8">
+        <h3 id="delete-title" class="text-xl font-bold tracking-tight text-ink">Eliminar curso</h3>
+        <p class="mt-2 text-base text-muted">¿Seguro que quieres eliminar <strong class="font-semibold text-ink" data-modal-name></strong>? Esta acción no se puede deshacer.</p>
+        <form method="post" class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            {% csrf_token %}
+            <button type="button" class="ui-btn ui-btn-ghost w-full sm:w-auto" data-modal-close autofocus>Cancelar</button>
+            <button type="submit" class="ui-btn ui-btn-danger w-full sm:w-auto">Eliminar</button>
+        </form>
+    </div>
+</dialog>
+    
+{% endblock content %}
+
+{% block scripts %}
+<script src="{% static 'js/confirm-delete.js' %}?v=1"></script>
+{% endblock scripts %}
+
+    

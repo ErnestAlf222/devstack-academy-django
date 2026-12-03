@@ -131,3 +131,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Se usa el modelo de usuario personalizado definido en apps/profiles/models/user.py
 AUTH_USER_MODEL = 'profiles.User'
+
+LOGIN_REDIRECT_URL = 'course_list'
+LOGOUT_REDIRECT_URL = 'login'

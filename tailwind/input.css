@@ -37,6 +37,7 @@
     --c-amber-soft: 254 243 214;
     --c-amber-ink: 133 77 0;        /* 6:1 sobre amber-soft (AA) */
     --c-star: 251 188 4;
+    --c-danger: 180 35 24;          /* #b42318 6.5:1 sobre blanco (AA) */
 
     /* Sombras difusas de 2 capas, tintadas de azul grisáceo */
     --shadow-card: 0 1px 2px rgb(31 56 99 / .04), 0 10px 28px -8px rgb(31 56 99 / .10);
@@ -67,6 +68,7 @@
     --c-amber-soft: 60 44 10;
     --c-amber-ink: 252 211 120;
     --c-star: 251 188 4;
+    --c-danger: 252 165 155;
 
     --shadow-card: 0 1px 2px rgb(0 0 0 / .3), 0 4px 12px rgb(0 0 0 / .22);
     --shadow-hover: 0 2px 4px rgb(0 0 0 / .35), 0 10px 24px rgb(0 0 0 / .3),
@@ -366,6 +368,23 @@
     @apply bg-primary text-on-primary shadow-card hover:shadow-card-hover hover:brightness-[.93];
   }
 
+  /* .ui-btn-danger · Acción destructiva: relleno rojo, texto blanco. */
+  .ui-btn-danger {
+    @apply bg-danger text-on-primary shadow-card hover:shadow-card-hover hover:brightness-[.93];
+  }
+
+  /* .ui-modal · <dialog> de confirmación: tarjeta blanca centrada, radio 24px,
+     sombra suave y fondo (::backdrop) tenue con desenfoque. */
+  .ui-modal {
+    @apply m-auto w-[calc(100%-2rem)] max-w-[440px] rounded-3xl border border-line bg-surface p-0 text-ink shadow-pop;
+  }
+  .ui-modal[open] {
+    @apply animate-rise motion-reduce:animate-none;
+  }
+  .ui-modal::backdrop {
+    @apply bg-ink/40 backdrop-blur-[2px];
+  }
+
   /* .ui-btn-ghost · Acción secundaria: fondo blanco y borde fino. */
   .ui-btn-ghost {
     @apply border border-line-strong bg-surface text-ink hover:border-primary/40 hover:bg-primary-soft hover:text-primary-strong;
@@ -390,6 +409,96 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7385' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
     background-position: right 1rem center;
     background-size: 1.1rem;
+  }
+
+  /* .ui-form · Se pone en el <form> que renderiza {{ form.as_p }}. Estiliza por
+     descendencia los <p>, label, input, textarea, select y ul.errorlist que
+     genera Django (sin tocar forms.py). Grid de 1 columna; 2 desde md.
+     Textarea, URL y select múltiple ocupan todo el ancho. */
+  .ui-form {
+    @apply grid grid-cols-1 gap-5 md:grid-cols-2;
+  }
+  .ui-form > p {
+    @apply m-0 flex min-w-0 flex-col;
+  }
+  .ui-form > p:has(textarea),
+  .ui-form > p:has(select[multiple]),
+  .ui-form > p:has(input[type='url']) {
+    @apply md:col-span-2;
+  }
+  .ui-form label {
+    @apply mb-1.5 text-sm font-semibold text-ink;
+  }
+  .ui-form input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']),
+  .ui-form textarea,
+  .ui-form select {
+    @apply min-h-12 w-full rounded-xl border border-line-strong bg-bg px-4 py-3 text-base text-ink outline-none transition duration-200 ease-smooth placeholder:text-muted/70 hover:border-muted/50 focus:border-primary focus:bg-surface focus:ring-[3px] focus:ring-primary/20 motion-reduce:transition-none;
+  }
+  .ui-form textarea {
+    @apply min-h-[9rem] resize-y;
+  }
+  .ui-form select[multiple] {
+    @apply min-h-[10rem] px-2 py-2;
+  }
+  .ui-form select[multiple] option {
+    @apply rounded-lg px-3 py-2;
+  }
+  .ui-form input[type='checkbox'],
+  .ui-form input[type='radio'] {
+    @apply h-5 w-5 accent-primary;
+  }
+  .ui-form input[type='file'] {
+    @apply w-full cursor-pointer rounded-xl border-2 border-dashed border-line-strong bg-bg p-3 text-sm text-muted file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-on-primary hover:border-primary/50;
+  }
+  .ui-form .helptext {
+    @apply mt-1.5 text-sm text-muted;
+  }
+  /* Errores del servidor: este Django renderiza <ul class="errorlist"> como
+     hermano ANTERIOR del <p> del campo. Ocupa el ancho completo, pegado al
+     campo (margen negativo anula el gap) con texto rojo AA. */
+  .ui-form > ul.errorlist {
+    @apply col-span-full -mb-3 list-none p-0 text-sm font-medium text-danger;
+  }
+
+  /* ------------------------------------------------------------------
+     VALIDACIÓN EN EL CLIENTE (static/js/form-validation.js)
+     ------------------------------------------------------------------ */
+
+  /* .ui-field-error · Alerta bajo el campo (la crea el JS): texto pequeño
+     rojo AA con icono (::before) y entrada fade + ligera subida. */
+  .ui-field-error {
+    @apply mt-1.5 flex items-start gap-1.5 text-sm font-medium leading-snug text-danger animate-field-in motion-reduce:animate-none;
+  }
+  .ui-field-error::before {
+    content: '';
+    @apply mt-0.5 h-4 w-4 flex-none bg-danger;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM9 6h2v5H9V6zm0 6.5h2v2H9v-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM9 6h2v5H9V6zm0 6.5h2v2H9v-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* [data-leaving] · Salida con fade (también para el errorlist del servidor
+     cuando el usuario edita el campo). Duración = LEAVE_MS del JS. */
+  .ui-field-error[data-leaving],
+  ul.errorlist[data-leaving] {
+    @apply pointer-events-none -translate-y-1 opacity-0 transition duration-200 ease-smooth motion-reduce:transition-none;
+  }
+
+  /* Campo inválido: borde rojo suave y ring rojo en foco (texto, textarea,
+     select, archivo); outline rojo en checkbox y radio. */
+  :is(input, textarea, select)[aria-invalid='true'] {
+    @apply !border-danger focus:!ring-danger/20;
+  }
+  input[type='checkbox'][aria-invalid='true'],
+  input[type='radio'][aria-invalid='true'] {
+    @apply outline outline-2 outline-offset-2 outline-danger;
+  }
+
+  /* .ui-toast · Resumen "Revisa N campos": tarjeta blanca con acento rojo.
+     Abajo-centro en móvil, arriba-derecha (bajo el header) en escritorio. */
+  .ui-toast {
+    @apply pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] translate-y-2 items-center rounded-2xl border border-l-4 border-line border-l-danger bg-surface px-4 py-3 text-sm font-semibold text-ink opacity-0 shadow-pop transition duration-200 ease-smooth motion-reduce:transition-none sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-24 sm:mx-0;
+  }
+  .ui-toast[data-visible] {
+    @apply translate-y-0 opacity-100;
   }
 
   /* ------------------------------------------------------------------

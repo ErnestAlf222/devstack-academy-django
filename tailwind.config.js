@@ -10,6 +10,7 @@ module.exports = {
   content: [
     './templates/**/*.html',
     './apps/**/templates/**/*.html',
+    './static/js/**/*.js', // clases que crea el JS (.ui-field-error, .ui-toast)
   ],
   theme: {
     extend: {
@@ -32,6 +33,7 @@ module.exports = {
         'amber-soft': token('amber-soft'),  // fondo ámbar suave (chips, iconos)
         'amber-ink': token('amber-ink'),    // texto ámbar (AA)
         star: token('star'),                // estrellas de valoración
+        danger: token('danger'),            // errores de validación (AA)
       },
       fontFamily: {
         sans: [
@@ -56,6 +58,11 @@ module.exports = {
         pop: 'var(--shadow-pop)',
       },
       keyframes: {
+        // Entrada de alertas de campo: fade + ligera subida
+        'field-in': {
+          '0%': { opacity: '0', transform: 'translateY(-4px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
         rise: {
           '0%': { opacity: '0', transform: 'translateY(12px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
@@ -64,6 +71,7 @@ module.exports = {
       animation: {
         // "backwards": aplica el estado inicial durante el delay y suelta el
         // transform al terminar, para que el hover (-translate-y) funcione.
+        'field-in': 'field-in .2s cubic-bezier(.22, .8, .3, 1) backwards',
         rise: 'rise .45s cubic-bezier(.22, .8, .3, 1) backwards',
       },
     },

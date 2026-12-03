@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block custom_styles %}
+<link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=10">
+<link rel="stylesheet" href="{% static 'css/login.css' %}">
+{% endblock custom_styles %}
+
+
+{% block content %}
+<div class="login-container ui-card ui-auth-card animate-rise motion-reduce:animate-none w-full max-w-[440px] p-6 sm:p-10">
+    <img src="{%static 'images/devilearn.png'%}" alt="Logo" class="ui-logo-img mx-auto block h-8 w-auto">
+    <h2 class="login-title mt-6 text-center text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Iniciar Sesión</h2>
+    <form method="post" class="login-form mt-8 flex flex-col gap-5">
+        {% csrf_token %}
+        <div class="form-group">
+            {{ form.username.label_tag}}
+            {{ form.username }}
+            
+        </div>
+        <div class="form-group">
+            {{ form.password.label_tag }}
+            {{ form.password }}
+        </div>
+
+        <button type="submit" class="btn-submit ui-btn ui-btn-primary mt-2 min-h-12 w-full">Entrar</button>
+    </form>
+</div>
+    
+{% endblock content %}
+    
+    
+
+{% block scripts %}
+<script src="{% static 'js/form-validation.js' %}?v=1"></script>
+{% endblock scripts %}
